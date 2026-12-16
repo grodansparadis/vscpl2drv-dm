@@ -156,6 +156,11 @@ set(JERRY_DIR ${jerryscript_SOURCE_DIR})
 file(GLOB_RECURSE JERRY_CORE_SOURCES ${JERRY_DIR}/jerry-core/*.c)
 if(WIN32)
   file(GLOB JERRY_PORT_SOURCES ${JERRY_DIR}/jerry-port/win/*.c)
+  # The driver's own jerry_port_sleep (see the file). The path functions
+  # come from common/jerry-port-fs.c: MSVC has no weak symbols, so the
+  # Windows copies would clash with them.
+  list(FILTER JERRY_PORT_SOURCES EXCLUDE REGEX "jerry-port-win-(process|fs)\\.c$")
+  list(APPEND JERRY_PORT_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/jerry-port/jerry-port-win-sleep.c)
 else()
   file(GLOB JERRY_PORT_SOURCES ${JERRY_DIR}/jerry-port/unix/*.c)
 endif()
