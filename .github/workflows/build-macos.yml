@@ -1,0 +1,54 @@
+name: macOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS (Apple silicon and Intel)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # One universal library for arm64 and x86_64. spdlog, nlohmann/json and
+      # the VSCP headers are fetched by CMake.
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: |
+          lipo -info build/libvscpl2drv-dm.dylib
+          ctest --test-dir build --output-on-failure
+
+      - name: Package
+        working-directory: build
+        run: |
+          cpack -G TGZ
+          for f in *.tar.gz; do mv "$f" "${f%.tar.gz}-macos.tar.gz"; done
+          ls -l *.tar.gz
+
+      - name: Write SHA256SUMS
+        id: sha256sums
+        continue-on-error: true
+        shell: bash
+        run: |
+          bash "${GITHUB_WORKSPACE}/.github/scripts/write-sha256sums.sh" "SHA256SUMS-vscpl2drv-dm-macos" <<'SHA256SUMS_PATTERNS'
+          build/*-macos.tar.gz
+          SHA256SUMS_PATTERNS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscpl2drv-dm-macos
+          path: |
+            build/*-macos.tar.gz
+            ${{ steps.sha256sums.outputs.file }}
+          if-no-files-found: error

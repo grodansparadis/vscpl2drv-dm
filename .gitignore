@@ -36,3 +36,6 @@ build/
 
 # Codacy tooling
 .codacy/
+
+# Build folders
+/build*/

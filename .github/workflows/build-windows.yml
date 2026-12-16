@@ -1,0 +1,53 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      # spdlog, nlohmann/json and the VSCP headers are fetched by CMake: no
+      # other libraries are needed
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        working-directory: build
+        shell: bash
+        run: |
+          cpack -G ZIP -C Release
+          for f in *.zip; do mv "$f" "${f%.zip}-windows-x64.zip"; done
+          ls -l *.zip
+
+      - name: Write SHA256SUMS
+        id: sha256sums
+        continue-on-error: true
+        shell: bash
+        run: |
+          bash "${GITHUB_WORKSPACE//\\//}/.github/scripts/write-sha256sums.sh" "SHA256SUMS-vscpl2drv-dm-windows-x64" <<'SHA256SUMS_PATTERNS'
+          build/*.zip
+          SHA256SUMS_PATTERNS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscpl2drv-dm-windows-x64
+          path: |
+            build/*.zip
+            ${{ steps.sha256sums.outputs.file }}
+          if-no-files-found: error

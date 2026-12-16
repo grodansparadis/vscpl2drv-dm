@@ -1,0 +1,83 @@
+{
+  "debug" : false,
+  "hlo" : true,
+  "match-own-events" : false,
+  "max-queue-size" : 100000,
+  "script-timeout" : "100ms",
+  "program-threads" : 2,
+  "program-timeout" : "60s",
+
+  "logging" : {
+    "console-enable-log" : false,
+    "console-log-level" : "info",
+    "file-enable-log" : true,
+    "file-log-level" : "info",
+    "file-path" : "C:/ProgramData/vscp/vscpl2drv-dm/vscpl2drv-dm.log",
+    "file-max-size" : 5242880,
+    "file-max-files" : 7
+  },
+
+  "scripts" : [
+    {
+      "name" : "frost-guard",
+      "file" : "C:/ProgramData/vscp/vscpl2drv-dm/frost-guard.js"
+    },
+    {
+      "name" : "count",
+      "code" : [
+        "vscp.state.n = (vscp.state.n || 0) + 1;",
+        "if (vscp.state.n % 100 === 0) { vscp.log(vscp.row, 'has fired', vscp.state.n, 'times'); }"
+      ]
+    }
+  ],
+
+  "rows" : [
+    {
+      "name" : "hall-light-on",
+      "class" : 20,
+      "type" : 3,
+      "guid" : "FF:FF:FF:FF:FF:FF:FF:FE:00:00:00:00:00:00:00:12",
+      "data" : [ null, 1 ],
+      "action" : "send-event",
+      "argument" : "0,30,5,,,,-,0,1,0"
+    },
+    {
+      "name" : "too-warm",
+      "class" : [ 10, 1060 ],
+      "type" : 6,
+      "measurement" : { "sensor-index" : 0, "unit" : 1, "value" : { "op" : ">", "value" : 26, "hysteresis" : 1 } },
+      "action" : "send-event",
+      "argument" : "{ \"class\" : 1, \"type\" : 2, \"priority\" : 2, \"data\" : [ 0, 2, {{nickname}} ] }"
+    },
+    {
+      "name" : "frost",
+      "class" : 10,
+      "type" : 6,
+      "measurement" : { "value" : { "op" : "<", "value" : 0 } },
+      "min-interval" : "15m",
+      "action" : "script",
+      "argument" : "frost-guard;{{value}}"
+    },
+    {
+      "name" : "night-alarm",
+      "class" : 1,
+      "time" : { "from" : "22:00", "to" : "06:00", "weekdays" : "mon-sun" },
+      "action" : "program",
+      "argument" : "C:/ProgramData/vscp/vscpl2drv-dm/notify-alarm.exe \"{{guid}}\" {{type}}"
+    },
+    {
+      "name" : "log-alarms",
+      "class" : 1,
+      "action" : "log",
+      "argument" : "alarm {{type}} from {{guid}}: {{data}}"
+    },
+    {
+      "name" : "count-buttons",
+      "enable" : false,
+      "class" : 20,
+      "type" : [ 3, 4 ],
+      "action" : "script",
+      "argument" : "count"
+    }
+  ]
+}
