@@ -7,6 +7,10 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v2026.12.5-alpha - 2026-12-16
+
+First release (alpha), for Linux, the Raspberry Pi (32-bit and 64-bit), Windows and macOS.
+
 - The driver, written new: a decision matrix for Level II events. Rows match on
   class and type (numbers, ranges, lists), priority, head bits, the GUID with a
   mask, obid, data size, data bytes (masks and comparisons), measurements of any
