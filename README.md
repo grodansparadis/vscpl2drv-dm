@@ -12,6 +12,8 @@
 
 <img src="./logo.png" width="100">
 
+**Documentation:** <https://grodansparadis.github.io/vscpl2drv-dm/>
+
   * **Available for**: Linux (also the Raspberry Pi, 32-bit and 64-bit), Windows and macOS
   * **Driver**: libvscpl2drv-dm.so (Linux), vscpl2drv-dm.dll (Windows), libvscpl2drv-dm.dylib (macOS)
 
