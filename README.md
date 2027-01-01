@@ -91,4 +91,4 @@ CMake fetches everything that is needed (JerryScript, spdlog, nlohmann/json and 
 
 The driver code is released under the [MIT license](./LICENSE). The documentation is licensed under Creative Commons BY 4.0. JerryScript is released under the Apache License 2.0.
 
-Copyright (C) 2000-2026 Ake Hedman, the VSCP Project - MIT license.
+Copyright (C) 2000-2027 Ake Hedman, the VSCP Project - MIT license.

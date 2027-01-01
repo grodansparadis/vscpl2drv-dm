@@ -3,7 +3,7 @@
 # Build instructions for the vscpl2drv-dm driver (the decision matrix): Linux (also the
 # Raspberry Pi, 32-bit and 64-bit), Windows and macOS.
 #
-# Copyright (c) 2000-2026 Åke Hedman and contributors, the VSCP Project
+# Copyright (c) 2000-2027 Åke Hedman and contributors, the VSCP Project
 #
 # SPDX-License-Identifier: MIT
 #
